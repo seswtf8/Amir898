@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>سایت امیرحسین</title>
+    <style>
+        /* استایل مشابه صفحات قبل + استایل فرم */
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Tahoma', 'Vazir', system-ui, sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #e9edf2 100%);
+            color: #1e2a3a;
+            line-height: 1.6;
+            padding: 20px;
+        }
+        .container { max-width: 1200px; margin: 0 auto; }
+        header {
+            background: linear-gradient(135deg, #2c3e50, #1a2632);
+            color: white;
+            padding: 40px 20px;
+            border-radius: 30px;
+            margin-bottom: 30px;
+            text-align: center;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+        }
+        h1 { font-size: 2.8rem; margin-bottom: 10px; }
+        .subtitle { font-size: 1.2rem; opacity: 0.9; }
+        nav {
+            background: rgb(232, 16, 16);
+            border-radius: 50px;
+            padding: 15px 20px;
+            margin-bottom: 30px;
+            box-shadow: 0 5px 15px rgba(86, 151, 12, 0.05);
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 20px;
+        }
+        nav a {
+            text-decoration: none;
+            color: #094e93;
+            font-weight: bold;
+            padding: 8px 20px;
+            border-radius: 40px;
+            transition: all 0.3s;
+        }
+        nav a:hover, nav a.active {
+            background: #e67e22;
+            color: white;
+        }
+        .section {
+            background: rgb(164, 33, 33);
+            border-radius: 30px;
+            padding: 30px;
+            margin-bottom: 30px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+        }
+        h2 {
+            color: #124b84;
+            border-right: 5px solid #e67e22;
+            padding-right: 15px;
+            margin-bottom: 20px;
+        }
+        .form-group {
+            margin-bottom: 20px;
+        }
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+        }
+        input, textarea {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #047d12;
+            border-radius: 15px;
+            font-family: inherit;
+            font-size: 1rem;
+        }
+        button {
+            background: #e67e22;
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 40px;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        button:hover { background: #d66b24; transform: scale(1.02); }
+        .message {
+            margin-top: 15px;
+            padding: 10px;
+            border-radius: 15px;
+            display: none;
+        }
+        .success { background: #2cce52; color: #155724; display: block; }
+        .error { background: #f8d7da; color: #d3ad06; display: block; }
+        footer {
+            text-align: center;
+            padding: 20px;
+            color: #0b74cf;
+        }
+        @media (max-width: 700px) {
+            h1 { font-size: 2rem; }
+            .section { padding: 20px; }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <header>
+        <h1>ثبتنام در سایت</h1>
+        <p class="subtitle">به جمع دوستان من بپیوندید</p>
+    </header>
+    <nav>
+        <a href="index.html">خانه</a>
+        <a href="goals.html">اهداف و آرزوها</a>
+        <a href="gallery.html">گالری</a>
+        <a href="register.html">ثبت‌ نام</a>
+    </nav>
+
+    <section class="section">
+        <h2>فرم ثبت‌ نام </h2>
+        <form id="registerForm"><div class="form-group">
+                <label>نام و نام خانوادگی</label>
+                <input type="text" id="fullname" required placeholder="">
+            </div>
+            <div class="form-group">
+                <label>ایمیل</label>
+                <input type="email" id="email" required placeholder="">
+            </div>
+            <div class="form-group">
+                <label>رمز عبور</label>
+                <input type="password" id="password" required minlength="4">
+            </div>
+            <div class="form-group">
+                <label>پیام خوش‌آمد </label>
+                <textarea id="message" rows="3" placeholder=""></textarea>
+            </div>
+            <button type="submit">ثبت‌ نام</button>
+            <div id="formMessage" class="message"></div>
+        </form>
+    </section>
+
+    <section class="section">
+        <h2>لیست کاربران ثبت‌نام شده</h2>
+        <div id="usersList"></div>
+    </section>
+
+    <footer>
+       
+    </footer>
+</div>
+
+<script>
+    // تابع نمایش کاربران ذخیره شده
+    function loadUsers() {
+        let users = JSON.parse(localStorage.getItem('siteUsers') || '[]');
+        let container = document.getElementById('usersList');
+        if (!container) return;
+        if (users.length === 0) {
+            container.innerHTML = '<p style="color:#666;">هنوز کاربری ثبت‌نام نکرده است.</p>';
+            return;
+        }
+        let html = '<h3 style="margin-bottom:10px;">👥 کاربران ثبت‌نام شده:</h3><ul style="margin-right:20px;">';
+        users.forEach(u => {
+            html += <li><strong>${escapeHtml(u.fullname)}</strong> - ${escapeHtml(u.email)} ${u.userMessage ? - پیام: "${escapeHtml(u.userMessage)}" : ''}</li>;
+        });
+        html += '</ul>';
+        container.innerHTML = html;
+    }
+
+    // کمک کوچک برای جلوگیری از XSS (اختیاری)
+    function escapeHtml(str) {
+        if (!str) return '';
+        return str.replace(/[&<>]/g, function(m) {
+            if (m === '&') return '&amp;';
+            if (m === '<') return '&lt;';
+            if (m === '>') return '&gt;';
+            return m;
+        });
+    }
+
+    // ثبت‌نام
+    document.getElementById('registerForm').addEventListener('submit', function(e) {
+        e.preventDefault();
+        const fullname = document.getElementById('fullname').value.trim();
+        const email = document.getElementById('email').value.trim();
+        const password = document.getElementById('password').value;
+        const userMessage = document.getElementById('message').value.trim();
+        const msgDiv = document.getElementById('formMessage');
+
+        if (!fullname || !email || !password) {
+            msgDiv.textContent = 'لطفاً همه همه را انجام دهید';
+            msgDiv.className = 'message error';
+            return;
+        }
+        if (!email.includes('@')) {
+            msgDiv.textContent = 'ایمیل  وارد کنید.';
+            msgDiv.className = 'message error';
+            return;
+        }
+
+        let users = JSON.parse(localStorage.getItem('siteUsers') || '[]');
+        if (users.some(u => u.email === email)) {
+            msgDiv.textContent = 'این ایمیل قبلاً ثبت‌نام کرده است.';
+            msgDiv.className = 'message error';
+            return;
+        }
+
+        users.push({
+            fullname: fullname,
+            email: email,
+            password: btoa(password),
+            userMessage: userMessage,
+            date: new Date().toLocaleString()
+        });
+        localStorage.setItem('siteUsers', JSON.stringify(users));
+        msgDiv.textContent = تبریک ${fullname}! ثبت‌نام شما با موفقیت انجام شد.;
+        msgDiv.className = 'message success';
+        document.getElementById('registerForm').reset();
+        loadUsers();
+        setTimeout(() => { msgDiv.className = 'message'; msgDiv.textContent = ''; }, 4000);
+    });// فعال کردن منوی جاری و بارگذاری کاربران
+    const currentPage = window.location.pathname.split('/').pop();
+    document.querySelectorAll('nav a').forEach(link => {
+        if (link.getAttribute('href') === currentPage) link.classList.add('active');
+    });
+    loadUsers();
+</script>
+</body>
+</html>
